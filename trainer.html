@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Author: Maverick Hallett -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="Maverick Hallett">
+  <title>Leak Trainer · Poker Leak Finder</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <a class="brand" href="index.html">♠ Poker <span>Leak Finder</span></a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="tracker.html">Session Tracker</a>
+        <a href="trainer.html" aria-current="page">Trainer</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Leak Trainer</h1>
+    <p class="lead">Short drills for the two leaks that cost casual players the most. Do one round of each before you play.</p>
+
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="preflop">Preflop: Raise or Fold</button>
+      <button role="tab" aria-selected="false" data-tab="odds">Pot Odds: Call or Fold</button>
+      <button role="tab" aria-selected="false" data-tab="learn">Cheat Sheet</button>
+    </div>
+
+    <!-- PREFLOP -->
+    <section id="tab-preflop">
+      <p class="muted">Everyone before you folded. Do you open-raise or fold? Fixes: <strong>playing too many hands</strong>.</p>
+      <div class="table-felt">
+        <div>Your seat: <span class="position-badge" id="pfPos">BTN</span></div>
+        <div class="hand" id="pfHand"></div>
+        <div id="pfCode" style="opacity:.85"></div>
+        <div class="choices">
+          <button class="btn gold" data-pf="raise">Raise</button>
+          <button class="btn secondary" data-pf="fold" style="background:#fff">Fold</button>
+        </div>
+      </div>
+      <div id="pfFeedback"></div>
+      <p><button class="btn" id="pfNext" hidden>Next hand →</button></p>
+      <p class="score" id="pfScore"></p>
+    </section>
+
+    <!-- POT ODDS -->
+    <section id="tab-odds" hidden>
+      <p class="muted">You're on the turn with a draw (one card to come). Your opponent bets. Is calling worth it? Fixes: <strong>chasing draws</strong> and <strong>calling too much</strong>.</p>
+      <div class="table-felt">
+        <div id="oddsDraw" style="font-size:1.15rem;font-weight:700"></div>
+        <div class="hand" id="oddsHand"></div>
+        <div style="font-size:.85rem;opacity:.8">Board</div>
+        <div class="hand" id="oddsBoard"></div>
+        <div id="oddsBet" style="font-size:1.1rem"></div>
+        <div class="choices">
+          <button class="btn gold" data-odds="call">Call</button>
+          <button class="btn secondary" data-odds="fold" style="background:#fff">Fold</button>
+        </div>
+      </div>
+      <div id="oddsFeedback"></div>
+      <p><button class="btn" id="oddsNext" hidden>Next spot →</button></p>
+      <p class="score" id="oddsScore"></p>
+    </section>
+
+    <!-- CHEAT SHEET -->
+    <section id="tab-learn" hidden>
+      <div class="card">
+        <h3>1. Position matters more than your cards</h3>
+        <p>The later you act, the more you know, so the more hands you can play. In a 6-handed game the seats go <strong>UTG → HJ → CO → BTN → SB → BB</strong>. From UTG, open only about 11% of hands. From the button, open about 37%.</p>
+        <label for="rangePos">See the opening range for:</label>
+        <select id="rangePos" style="max-width:200px"></select>
+        <p id="rangePct" class="muted"></p>
+        <div class="range-grid" id="rangeGrid"></div>
+        <p class="muted" style="font-size:.85rem">Top-right triangle = suited, bottom-left = offsuit, diagonal = pairs. These are simplified starting ranges. Home games are loose, so tight ranges like these make money.</p>
+      </div>
+      <div class="card">
+        <h3>2. Pot odds: is a call worth it?</h3>
+        <p><strong>Price you need</strong> = call ÷ (pot after your call). Example: the pot is $20 and they bet $10. You call $10 to win a final pot of $40, so you need 10 ÷ 40 = <strong>25%</strong>.</p>
+        <p><strong>Your chance</strong> (one card to come) ≈ outs × 2%. With two cards to come (flop all-in) ≈ outs × 4%.</p>
+        <p>If your chance is higher than the price, call. If it's lower, fold.</p>
+        <table>
+          <tr><th>Draw</th><th>Outs</th><th>Turn → river</th></tr>
+          <tr><td>Flush draw</td><td>9</td><td>~20%</td></tr>
+          <tr><td>Open-ended straight draw</td><td>8</td><td>~17%</td></tr>
+          <tr><td>Gutshot</td><td>4</td><td>~9%</td></tr>
+          <tr><td>Flush + open-ended</td><td>15</td><td>~33%</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>3. Rules for our home game</h3>
+        <ul>
+          <li><strong>Fold more preflop.</strong> Most money is lost playing hands that never should have been played.</li>
+          <li><strong>Bet your good hands, don't slowplay.</strong> Friends call too much, so make them pay.</li>
+          <li><strong>Believe big river bets.</strong> In casual games, a big bet on the river is usually a strong hand, not a bluff.</li>
+          <li><strong>Set a stop-loss.</strong> Lose one buy-in and you're done for the night. No angry rebuys.</li>
+          <li><strong>Pick an end time.</strong> Check the tracker for how your results look after midnight.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    Built by <strong>Maverick Hallett</strong> · BMIS 235 Final Project · Gonzaga University
+  </footer>
+
+<script>
+const RANKS = "AKQJT98765432";
+const SUITS = [{ s: "♠", red: false }, { s: "♥", red: true }, { s: "♦", red: true }, { s: "♣", red: false }];
+const POS_NAMES = { UTG: "Under the Gun (first to act)", HJ: "Hijack", CO: "Cutoff", BTN: "Button (dealer)", SB: "Small Blind" };
+const RANGES = {
+  UTG: "77+ A9s+ A5s KTs+ QTs+ JTs AJo+ KQo",
+  HJ:  "55+ A7s+ A5s A4s K9s+ Q9s+ J9s+ T9s ATo+ KJo+",
+  CO:  "33+ A2s+ K8s+ Q9s+ J9s+ T8s+ 98s 87s 76s A9o+ KTo+ QTo+ JTo",
+  BTN: "22+ A2s+ K5s+ Q7s+ J7s+ T7s+ 97s+ 86s+ 75s+ 65s 54s A4o+ K9o+ Q9o+ J9o+ T9o 98o",
+  SB:  "22+ A2s+ K7s+ Q8s+ J8s+ T8s+ 97s+ 87s 76s 65s A7o+ KTo+ QTo+ JTo"
+};
+const ri = r => RANKS.indexOf(r);
+
+// Expand range notation like "77+", "ATs+", "KQo" into a Set of hand codes
+function expand(str) {
+  const set = new Set();
+  for (const tok of str.split(/\s+/)) {
+    const plus = tok.endsWith("+"), t = tok.replace("+", "");
+    if (t.length === 2) { // pair
+      const start = ri(t[0]);
+      for (let i = plus ? 0 : start; i <= start; i++) set.add(RANKS[i] + RANKS[i]);
+    } else {
+      const hi = t[0], lo = t[1], sfx = t[2];
+      if (plus) for (let i = ri(hi) + 1; i <= ri(lo); i++) set.add(hi + RANKS[i] + sfx);
+      else set.add(t);
+    }
+  }
+  return set;
+}
+const RANGE_SETS = Object.fromEntries(Object.entries(RANGES).map(([k, v]) => [k, expand(v)]));
+const combos = code => code.length === 2 ? 6 : code[2] === "s" ? 4 : 12;
+const pct = set => ([...set].reduce((a, c) => a + combos(c), 0) / 1326 * 100).toFixed(0);
+
+function deck() { const d = []; for (const r of RANKS) for (const su of SUITS) d.push({ r, ...su }); return d; }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const cardHTML = c => `<div class="pcard ${c.red ? "red" : ""}"><span>${c.r === "T" ? "10" : c.r}</span><span class="s">${c.s}</span></div>`;
+function codeOf(a, b) {
+  if (a.r === b.r) return a.r + b.r;
+  const [h, l] = ri(a.r) < ri(b.r) ? [a, b] : [b, a];
+  return h.r + l.r + (a.s === b.s ? "s" : "o");
+}
+const nice = code => code.replace(/T/g, "10").replace(/s$/, " suited").replace(/o$/, " offsuit");
+
+function loadScore(k) { try { return JSON.parse(localStorage.getItem(k)) || { right: 0, total: 0 }; } catch (e) { return { right: 0, total: 0 }; } }
+function saveScore(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+// ---------- Tabs ----------
+document.querySelectorAll("[role=tab]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[role=tab]").forEach(x => x.setAttribute("aria-selected", x === b));
+  ["preflop", "odds", "learn"].forEach(t => document.getElementById("tab-" + t).hidden = t !== b.dataset.tab);
+}));
+
+// ---------- Preflop drill ----------
+let pf = null, pfScore = loadScore("plf.pf");
+function pfDeal() {
+  const pos = Object.keys(RANGES)[Math.floor(Math.random() * 5)];
+  let hand, code;
+  // Half the time deal a "borderline" hand near the edge of the range so the drill isn't all easy folds
+  do {
+    hand = shuffle(deck()).slice(0, 2); code = codeOf(hand[0], hand[1]);
+  } while (Math.random() < 0.55 && !isBorderline(code));
+  pf = { pos, hand, code, answer: RANGE_SETS[pos].has(code) ? "raise" : "fold", done: false };
+  document.getElementById("pfPos").textContent = pos;
+  document.getElementById("pfPos").title = POS_NAMES[pos];
+  document.getElementById("pfHand").innerHTML = hand.map(cardHTML).join("");
+  document.getElementById("pfCode").textContent = `${nice(code)} · ${POS_NAMES[pos]}`;
+  document.getElementById("pfFeedback").innerHTML = "";
+  document.getElementById("pfNext").hidden = true;
+  document.querySelectorAll("[data-pf]").forEach(b => b.disabled = false);
+}
+function isBorderline(code) {
+  const inCount = Object.values(RANGE_SETS).filter(s => s.has(code)).length;
+  return inCount > 0 && inCount < 5; // in some ranges but not all
+}
+function pfShowScore() {
+  document.getElementById("pfScore").textContent = pfScore.total
+    ? `Score: ${pfScore.right}/${pfScore.total} (${Math.round(pfScore.right / pfScore.total * 100)}%) · Goal: 85%+` : "";
+}
+document.querySelectorAll("[data-pf]").forEach(b => b.addEventListener("click", () => {
+  if (pf.done) return; pf.done = true;
+  const ok = b.dataset.pf === pf.answer;
+  pfScore.total++; if (ok) pfScore.right++; saveScore("plf.pf", pfScore);
+  const seats = Object.keys(RANGES).filter(p => RANGE_SETS[p].has(pf.code));
+  const why = seats.length
+    ? `${nice(pf.code)} is a raise from: <strong>${seats.join(", ")}</strong>.`
+    : `${nice(pf.code)} isn't a raise from any seat. Fold it every time.`;
+  const tip = pf.answer === "fold" && seats.length
+    ? " It's playable from later seats, but not from here. The earlier your seat, the more players left to act behind you."
+    : pf.answer === "raise" && seats.length < 5 ? " From earlier seats you'd fold it. Late position lets you play more hands." : "";
+  document.getElementById("pfFeedback").innerHTML =
+    `<div class="feedback ${ok ? "right" : "wrong"}"><strong>${ok ? "Correct" : "Not quite"}: ${pf.answer.toUpperCase()}.</strong> ${why}${tip}
+     <br><span style="font-size:.9rem">${pf.pos} opens about ${pct(RANGE_SETS[pf.pos])}% of hands.</span></div>`;
+  document.querySelectorAll("[data-pf]").forEach(x => x.disabled = true);
+  document.getElementById("pfNext").hidden = false;
+  pfShowScore();
+}));
+document.getElementById("pfNext").addEventListener("click", pfDeal);
+
+// ---------- Pot odds drill ----------
+const DRAWS = [
+  { name: "Flush draw", outs: 9, make: "flush" },
+  { name: "Open-ended straight draw", outs: 8, make: "oesd" },
+  { name: "Gutshot straight draw", outs: 4, make: "gut" },
+  { name: "Flush draw + open-ended straight draw", outs: 15, make: "combo" }
+];
+// Fixed example hands/boards for each draw type (suits randomized)
+function drawCards(make) {
+  const sh = shuffle(SUITS.slice()); const [a, b, c] = sh;
+  const C = (r, su) => ({ r, ...su });
+  if (make === "flush")  return { hand: [C("A", a), C("7", a)], board: [C("K", a), C("9", b), C("3", a), C("2", c)] };
+  if (make === "oesd")   return { hand: [C("9", a), C("8", b)], board: [C("7", c), C("6", a), C("K", b), C("2", c)] };
+  if (make === "gut")    return { hand: [C("Q", a), C("J", b)], board: [C("9", c), C("8", a), C("3", b), C("2", c)] };
+  return { hand: [C("9", a), C("8", a)], board: [C("7", a), C("6", b), C("2", a), C("K", c)] };
+}
+let od = null, odScore = loadScore("plf.odds");
+function odDeal() {
+  const d = DRAWS[Math.floor(Math.random() * DRAWS.length)];
+  const pot = [10, 12, 15, 20, 24, 30, 40][Math.floor(Math.random() * 7)];
+  const ratio = [0.25, 0.33, 0.5, 0.66, 0.75, 1, 1.5][Math.floor(Math.random() * 7)];
+  const bet = Math.max(1, Math.round(pot * ratio));
+  const need = bet / (pot + 2 * bet);
+  const have = d.outs / 46;
+  od = { d, pot, bet, need, have, answer: have >= need ? "call" : "fold", done: false };
+  const cards = drawCards(d.make);
+  document.getElementById("oddsDraw").textContent = `You have: ${d.name}`;
+  document.getElementById("oddsHand").innerHTML = cards.hand.map(cardHTML).join("");
+  document.getElementById("oddsBoard").innerHTML = cards.board.map(cardHTML).join("");
+  document.getElementById("oddsBet").innerHTML = `Pot: <strong>$${pot}</strong> · Opponent bets <strong>$${bet}</strong> · You must call <strong>$${bet}</strong>`;
+  document.getElementById("oddsFeedback").innerHTML = "";
+  document.getElementById("oddsNext").hidden = true;
+  document.querySelectorAll("[data-odds]").forEach(b => b.disabled = false);
+}
+function odShowScore() {
+  document.getElementById("oddsScore").textContent = odScore.total
+    ? `Score: ${odScore.right}/${odScore.total} (${Math.round(odScore.right / odScore.total * 100)}%) · Goal: 85%+` : "";
+}
+document.querySelectorAll("[data-odds]").forEach(b => b.addEventListener("click", () => {
+  if (od.done) return; od.done = true;
+  const ok = b.dataset.odds === od.answer;
+  odScore.total++; if (ok) odScore.right++; saveScore("plf.odds", odScore);
+  const P = n => (n * 100).toFixed(0) + "%";
+  document.getElementById("oddsFeedback").innerHTML =
+    `<div class="feedback ${ok ? "right" : "wrong"}"><strong>${ok ? "Correct" : "Not quite"}: ${od.answer.toUpperCase()}.</strong><br>
+     Price: $${od.bet} ÷ $${od.pot + 2 * od.bet} final pot = <strong>${P(od.need)}</strong> needed.<br>
+     Your chance: ${od.d.outs} outs × 2% ≈ <strong>${P(od.have)}</strong> (exactly ${od.d.outs}/46).<br>
+     ${od.answer === "call" ? "Your chance beats the price, so calling makes money over time." : "The price is higher than your chance, so calling loses money over time, even when you sometimes hit."}</div>`;
+  document.querySelectorAll("[data-odds]").forEach(x => x.disabled = true);
+  document.getElementById("oddsNext").hidden = false;
+  odShowScore();
+}));
+document.getElementById("oddsNext").addEventListener("click", odDeal);
+
+// ---------- Range viewer ----------
+const sel = document.getElementById("rangePos");
+sel.innerHTML = Object.keys(RANGES).map(p => `<option value="${p}">${p}: ${POS_NAMES[p]}</option>`).join("");
+function drawRange() {
+  const set = RANGE_SETS[sel.value]; let html = "";
+  for (let i = 0; i < 13; i++) for (let j = 0; j < 13; j++) {
+    const code = i === j ? RANKS[i] + RANKS[j] : i < j ? RANKS[i] + RANKS[j] + "s" : RANKS[j] + RANKS[i] + "o";
+    html += `<div class="${set.has(code) ? "in" : ""}">${code.replace("T", "10").replace(/[so]$/, m => m)}</div>`;
+  }
+  document.getElementById("rangeGrid").innerHTML = html;
+  document.getElementById("rangePct").textContent = `${sel.value} opens about ${pct(set)}% of hands.`;
+}
+sel.addEventListener("change", drawRange);
+
+pfDeal(); pfShowScore(); odDeal(); odShowScore(); drawRange();
+</script>
+</body>
+</html>

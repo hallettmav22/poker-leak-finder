@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Author: Maverick Hallett -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="Maverick Hallett">
+  <title>Poker Leak Finder</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <a class="brand" href="index.html">♠ Poker <span>Leak Finder</span></a>
+      <nav>
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="tracker.html">Session Tracker</a>
+        <a href="trainer.html">Trainer</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Poker Leak Finder</h1>
+    <p class="lead">Find out which mistakes are costing me money at our home game, then drill them until they stop.</p>
+
+    <h2>1. The problem</h2>
+    <div class="card problem">
+      <dl>
+        <dt>The problem</dt>
+        <dd>I've lost a lot of money playing poker with my roommates and friends this past month. I play too many hands, call when I'm beat, chase draws and tilt late at night, and I don't know which of those costs me the most.</dd>
+        <dt>How I found it</dt>
+        <dd>We started playing most nights because we were bored, and I've ended almost every session down. I can count the losses, and the same few friends keep winning the money.</dd>
+        <dt>What "fixed" looks like</dt>
+        <dd>Over my next sessions I lose less per night than I did this month, I can see which mistake costs me the most, and I pass the site's preflop and pot-odds drills.</dd>
+      </dl>
+    </div>
+
+    <h2>2. The solution</h2>
+    <p>Two tools that work together: the tracker finds the leaks, and the trainer fixes them.</p>
+    <div class="grid">
+      <a class="card tool-link" href="tracker.html">
+        <span class="tag">Analytics</span>
+        <h3>Session Tracker</h3>
+        <p>Log each night: buy-in, cash-out, start and end time, and which mistakes happened. It shows my total results, results per hour, how late-night sessions compare, and which mistake shows up on my worst nights.</p>
+        <span class="btn">Open tracker →</span>
+      </a>
+      <a class="card tool-link" href="trainer.html">
+        <span class="tag">Learning</span>
+        <h3>Leak Trainer</h3>
+        <p>Practice drills for my biggest leaks: a preflop drill (raise or fold from each seat) for playing too many hands, and a pot-odds drill (call or fold) for chasing draws and calling too much.</p>
+        <span class="btn">Open trainer →</span>
+      </a>
+    </div>
+
+    <div class="callout">
+      <strong>How to use it:</strong> after every session, take one minute to log it in the tracker. Before the next game, do one round of each drill. After about five sessions, check which leak the tracker flags and focus on that one.
+    </div>
+
+    <h2>3. Did it work?</h2>
+    <div class="card placeholder">
+      <p class="muted"><em>To be written by me after testing.</em></p>
+      <ul class="muted">
+        <li>Who used it and how (sessions logged, drills done):</li>
+        <li>Did it fix the problem? Results before vs. after, in numbers:</li>
+        <li>What I changed after testing:</li>
+      </ul>
+    </div>
+
+    <h2>How this was made</h2>
+    <p class="muted">I picked the problem and tested the site myself. Claude (AI) wrote the code and the first draft of the problem statement, which I edited. The preflop ranges are simplified starting ranges for a casual 6-handed game, not perfect strategy.</p>
+  </main>
+
+  <footer class="site">
+    Built by <strong>Maverick Hallett</strong> · BMIS 235 Final Project · Gonzaga University
+  </footer>
+</body>
+</html>

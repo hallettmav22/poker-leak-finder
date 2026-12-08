@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Author: Maverick Hallett -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="Maverick Hallett">
+  <title>Session Tracker · Poker Leak Finder</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <a class="brand" href="index.html">♠ Poker <span>Leak Finder</span></a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="tracker.html" aria-current="page">Session Tracker</a>
+        <a href="trainer.html">Trainer</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Session Tracker</h1>
+    <p class="lead">Log every session. After a few nights, this page shows where the money is going.</p>
+
+    <h2>Log a session</h2>
+    <form id="sessionForm" class="card">
+      <div class="form-grid">
+        <div><label for="date">Date</label><input type="date" id="date" required></div>
+        <div><label for="buyin">Total buy-in ($)</label><input type="number" id="buyin" min="0" step="0.01" required placeholder="e.g. 20"></div>
+        <div><label for="cashout">Cash-out ($)</label><input type="number" id="cashout" min="0" step="0.01" required placeholder="e.g. 5"></div>
+        <div><label for="start">Start time</label><input type="time" id="start" required></div>
+        <div><label for="end">End time</label><input type="time" id="end" required></div>
+      </div>
+      <fieldset class="checks">
+        <legend>What happened tonight? (check all that apply)</legend>
+        <div id="leakChecks"></div>
+      </fieldset>
+      <label for="notes">Notes / key hand (optional)</label>
+      <textarea id="notes" rows="2" placeholder="e.g. called a river shove with second pair"></textarea>
+      <p><button class="btn" type="submit">Save session</button> <span id="saved" class="muted"></span></p>
+    </form>
+
+    <h2>Results</h2>
+    <div id="empty" class="card muted">No sessions yet. Log your first one above. (Want to see how it works? <button class="btn small secondary" id="demoBtn" type="button">Load sample data</button>)</div>
+    <div id="results" hidden>
+      <div class="stats" id="stats"></div>
+
+      <div class="card">
+        <h3>Which leak costs the most?</h3>
+        <p class="muted">Average result on nights the leak happened. The longest red bar is the leak to work on first.</p>
+        <div id="leakBars"></div>
+        <p id="leakVerdict"></p>
+      </div>
+
+      <div class="card">
+        <h3>Late nights</h3>
+        <p class="muted">Sessions that went past midnight compared with sessions that ended before.</p>
+        <div id="lateBars"></div>
+      </div>
+
+      <div class="card">
+        <h3>Running total</h3>
+        <svg id="chart" viewBox="0 0 600 200" width="100%" role="img" aria-label="Running total of wins and losses"></svg>
+      </div>
+
+      <h2>All sessions</h2>
+      <div class="card" style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Date</th><th>Hours</th><th>Buy-in</th><th>Cash-out</th><th>Net</th><th>Leaks</th><th>Notes</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p>
+        <button class="btn secondary small" id="exportBtn" type="button">Download CSV</button>
+        <button class="btn secondary small" id="clearBtn" type="button">Delete all sessions</button>
+      </p>
+      <p class="muted">Your sessions are saved in this browser only. Download the CSV now and then as a backup.</p>
+    </div>
+  </main>
+
+  <footer class="site">
+    Built by <strong>Maverick Hallett</strong> · BMIS 235 Final Project · Gonzaga University
+  </footer>
+
+<script>
+const LEAKS = [
+  { id: "junk",  label: "Played too many hands / junk hands", fix: "Do the preflop drill in the Trainer and fold more hands from early seats." },
+  { id: "called", label: "Called down when I was probably beat", fix: "Do the pot-odds drill and practice folding to big bets when you only have one pair." },
+  { id: "chased", label: "Chased draws without the right price", fix: "Do the pot-odds drill until you can tell in your head whether a call is worth it." },
+  { id: "tilt",  label: "Tilted: chased losses / rebought angry", fix: "Set a stop-loss (one buy-in) and leave when you hit it." },
+  { id: "stakes", label: "Stakes felt too high for me", fix: "Ask the group for a smaller buy-in, or play fewer rebuys." },
+  { id: "tired", label: "Kept playing when tired or distracted", fix: "Pick an end time before the game starts and stick to it." }
+];
+const KEY = "pokerLeakFinder.sessions";
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return memStore; }
+}
+let memStore = [];
+function save(list) {
+  memStore = list;
+  try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+}
+const money = n => (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(2).replace(/\.00$/, "");
+const cls = n => n > 0 ? "pos" : n < 0 ? "neg" : "";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function hours(s) {
+  const [sh, sm] = s.start.split(":").map(Number);
+  const [eh, em] = s.end.split(":").map(Number);
+  let mins = (eh * 60 + em) - (sh * 60 + sm);
+  if (mins <= 0) mins += 24 * 60; // went past midnight
+  return mins / 60;
+}
+function pastMidnight(s) {
+  const [sh] = s.start.split(":").map(Number);
+  const [eh, em] = s.end.split(":").map(Number);
+  const endMins = eh * 60 + em;
+  // ended after midnight but before 6am, or ended earlier in the clock than it started
+  return (endMins > 0 && eh < 6) || endMins < sh * 60;
+}
+
+// Build leak checkboxes
+document.getElementById("leakChecks").innerHTML = LEAKS.map(l =>
+  `<label><input type="checkbox" name="leak" value="${l.id}"> ${l.label}</label>`).join("");
+document.getElementById("date").valueAsDate = new Date();
+
+document.getElementById("sessionForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const s = {
+    id: Date.now(),
+    date: date.value,
+    buyin: parseFloat(buyin.value),
+    cashout: parseFloat(cashout.value),
+    start: start.value,
+    end: end.value,
+    leaks: [...document.querySelectorAll("input[name=leak]:checked")].map(c => c.value),
+    notes: notes.value.trim()
+  };
+  const list = load(); list.push(s); save(list);
+  e.target.reset(); document.getElementById("date").valueAsDate = new Date();
+  document.getElementById("saved").textContent = `Saved: ${money(s.cashout - s.buyin)}`;
+  render();
+});
+
+function render() {
+  const list = load().sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+  document.getElementById("empty").hidden = list.length > 0;
+  document.getElementById("results").hidden = list.length === 0;
+  if (!list.length) return;
+
+  const nets = list.map(s => s.cashout - s.buyin);
+  const total = nets.reduce((a, b) => a + b, 0);
+  const hrs = list.reduce((a, s) => a + hours(s), 0);
+  const winning = nets.filter(n => n > 0).length;
+  document.getElementById("stats").innerHTML = [
+    ["Total result", `<span class="${cls(total)}">${money(total)}</span>`],
+    ["Sessions", list.length],
+    ["Per session", `<span class="${cls(total)}">${money(total / list.length)}</span>`],
+    ["Per hour", `<span class="${cls(total)}">${money(hrs ? total / hrs : 0)}</span>`],
+    ["Winning nights", `${winning} of ${list.length}`]
+  ].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+
+  // Leak analysis
+  const rows = LEAKS.map(l => {
+    const withL = list.filter(s => s.leaks.includes(l.id));
+    const without = list.filter(s => !s.leaks.includes(l.id));
+    const avg = arr => arr.length ? arr.reduce((a, s) => a + s.cashout - s.buyin, 0) / arr.length : null;
+    return { ...l, n: withL.length, avgWith: avg(withL), avgWithout: avg(without),
+      totalWith: withL.reduce((a, s) => a + s.cashout - s.buyin, 0) };
+  });
+  const maxAbs = Math.max(1, ...rows.filter(r => r.n).map(r => Math.abs(r.avgWith)));
+  document.getElementById("leakBars").innerHTML = rows.map(r => {
+    if (!r.n) return `<div class="bar-row"><span>${r.label}</span><span class="muted">not logged yet</span><span></span></div>`;
+    const w = Math.abs(r.avgWith) / maxAbs * 100;
+    const color = r.avgWith < 0 ? "var(--red)" : "var(--green)";
+    return `<div class="bar-row"><span>${r.label} <span class="muted">(${r.n}×)</span></span>
+      <div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${color}"></div></div>
+      <span class="${cls(r.avgWith)}">${money(r.avgWith)}/night</span></div>`;
+  }).join("");
+  const logged = rows.filter(r => r.n);
+  const worst = logged.sort((a, b) => a.avgWith - b.avgWith)[0];
+  const verdict = document.getElementById("leakVerdict");
+  if (list.length < 3) {
+    verdict.innerHTML = `<span class="muted">Log at least 3 sessions for a real answer.</span>`;
+  } else if (worst && worst.avgWith < 0) {
+    const diff = worst.avgWithout !== null ? ` On nights without it, you average ${money(worst.avgWithout)}.` : "";
+    verdict.innerHTML = `<div class="callout"><strong>Biggest leak so far: ${worst.label}.</strong> You average ${money(worst.avgWith)} on nights it happens.${diff}<br><strong>Fix:</strong> ${worst.fix}</div>`;
+  } else {
+    verdict.innerHTML = `<span class="muted">None of your logged leaks are lining up with losses right now. Nice.</span>`;
+  }
+
+  // Late night
+  const late = list.filter(pastMidnight), early = list.filter(s => !pastMidnight(s));
+  const avgN = arr => arr.length ? arr.reduce((a, s) => a + s.cashout - s.buyin, 0) / arr.length : 0;
+  const lm = Math.max(1, Math.abs(avgN(late)), Math.abs(avgN(early)));
+  document.getElementById("lateBars").innerHTML = [["Ended before midnight", early], ["Went past midnight", late]].map(([lab, arr]) => {
+    const a = avgN(arr);
+    return `<div class="bar-row"><span>${lab} <span class="muted">(${arr.length})</span></span>
+      <div class="bar-track"><div class="bar-fill" style="width:${arr.length ? Math.abs(a) / lm * 100 : 0}%;background:${a < 0 ? "var(--red)" : "var(--green)"}"></div></div>
+      <span class="${cls(a)}">${arr.length ? money(a) + "/night" : "–"}</span></div>`;
+  }).join("");
+
+  drawChart(nets);
+
+  document.getElementById("rows").innerHTML = list.slice().reverse().map(s => {
+    const n = s.cashout - s.buyin;
+    const leakNames = s.leaks.map(id => LEAKS.find(l => l.id === id)?.label.split(/[:/(]/)[0].trim()).join(", ");
+    return `<tr><td>${esc(s.date)}</td><td>${hours(s).toFixed(1)}</td><td>${money(s.buyin)}</td><td>${money(s.cashout)}</td>
+      <td class="${cls(n)}">${money(n)}</td><td>${esc(leakNames || "–")}</td><td>${esc(s.notes || "")}</td>
+      <td><button class="btn small secondary" data-del="${s.id}" type="button">Delete</button></td></tr>`;
+  }).join("");
+}
+
+function drawChart(nets) {
+  const svg = document.getElementById("chart");
+  let run = 0; const pts = [0, ...nets.map(n => (run += n))];
+  const min = Math.min(0, ...pts), max = Math.max(0, ...pts);
+  const pad = 20, W = 600, H = 200, span = (max - min) || 1;
+  const x = i => pad + i * (W - 2 * pad) / Math.max(1, pts.length - 1);
+  const y = v => H - pad - (v - min) / span * (H - 2 * pad);
+  const path = pts.map((v, i) => `${i ? "L" : "M"}${x(i)},${y(v)}`).join(" ");
+  const last = pts[pts.length - 1];
+  svg.innerHTML = `
+    <line x1="${pad}" x2="${W - pad}" y1="${y(0)}" y2="${y(0)}" stroke="#bbb" stroke-dasharray="4 4"/>
+    <text x="${pad}" y="${y(0) - 4}" font-size="11" fill="#777">$0</text>
+    <path d="${path}" fill="none" stroke="${last < 0 ? "#c0392b" : "#1e8449"}" stroke-width="3" stroke-linejoin="round"/>
+    ${pts.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${last < 0 ? "#c0392b" : "#1e8449"}"/>`).join("")}
+    <text x="${x(pts.length - 1)}" y="${y(last) - 8}" font-size="13" font-weight="700" text-anchor="end" fill="#333">${money(last)}</text>`;
+}
+
+document.getElementById("rows").addEventListener("click", e => {
+  const id = e.target.dataset.del;
+  if (id && confirm("Delete this session?")) { save(load().filter(s => String(s.id) !== id)); render(); }
+});
+document.getElementById("clearBtn").addEventListener("click", () => {
+  if (confirm("Delete ALL sessions? Download the CSV first if you want a backup.")) { save([]); render(); }
+});
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const head = "date,start,end,hours,buyin,cashout,net,leaks,notes";
+  const lines = load().map(s => [s.date, s.start, s.end, hours(s).toFixed(2), s.buyin, s.cashout, (s.cashout - s.buyin).toFixed(2),
+    s.leaks.join("|"), `"${(s.notes || "").replace(/"/g, '""')}"`].join(","));
+  const blob = new Blob([[head, ...lines].join("\n")], { type: "text/csv" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "poker-sessions.csv"; a.click();
+});
+document.getElementById("demoBtn").addEventListener("click", () => {
+  const demo = [
+    ["2026-11-10", 20, 8, "21:00", "00:30", ["junk", "tired"]],
+    ["2026-11-13", 20, 35, "20:30", "23:00", []],
+    ["2026-11-16", 40, 0, "21:30", "01:45", ["tilt", "called", "tired"]],
+    ["2026-11-20", 20, 12, "20:00", "23:30", ["chased"]],
+    ["2026-11-24", 30, 5, "22:00", "01:00", ["junk", "called"]],
+    ["2026-11-29", 20, 26, "20:00", "22:30", ["junk"]]
+  ].map(([date, buyin, cashout, start, end, leaks], i) => ({ id: i + 1, date, buyin, cashout, start, end, leaks, notes: "sample" }));
+  save(demo); render();
+});
+
+render();
+</script>
+</body>
+</html>
