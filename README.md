@@ -2,7 +2,7 @@
 
 BMIS 235 Final Project, "Be a Curious Problem Solver," by Maverick Hallett.
 
-**Problem:** I'm losing money in late-night poker games with my roommates and friends, and I don't know which mistakes are causing it.
+**Problem:** I make poker decisions on gut feeling with no record of my results, so I keep losing money and can't see why.
 
 ## What's on the site
 - **Home** (`index.html`): the problem statement, the solution, and "Did it work?"
