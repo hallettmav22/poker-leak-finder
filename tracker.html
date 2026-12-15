@@ -28,9 +28,9 @@
     <h2 id="formTitle">Add an item</h2>
     <form id="f" class="card" autocomplete="off">
       <div class="form-grid">
-        <div style="grid-column: span 2"><label for="name">Item</label><input id="name" required placeholder="e.g. 90s Harley tee"></div>
+        <div style="grid-column: span 2"><label for="name">Item</label><input id="name" required placeholder="e.g. Vintage Striped Quiksilver Shirt"></div>
         <div><label for="cat">Category</label>
-          <select id="cat"><option>Tees</option><option>Sweatshirts & Hoodies</option><option>Jackets</option><option>Flannels & Button Ups</option><option>Bottoms</option><option>Hats & Accessories</option><option>Other</option></select></div>
+          <select id="cat"><option>Shirts</option><option>Hoodies & Crewnecks</option><option>Jeans & Carpenters</option><option>Shorts</option><option>Jackets</option><option>Other</option></select></div>
         <div><label for="bought">Date bought</label><input id="bought" type="date" required></div>
         <div><label for="cost">Cost ($)</label><input id="cost" type="number" min="0" step="0.01" required></div>
         <div><label for="mins">Minutes of work</label><input id="mins" type="number" min="0" step="1" value="20"><div class="hint">Cleaning, photos, listing, packing.</div></div>
@@ -193,14 +193,14 @@ $("csv").addEventListener("click", () => {
 $("demo").addEventListener("click", () => {
   const d = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
   const demo = [
-    ["90s Harley Davidson tee", "Tees", 90, 8, 25, true, 70, 62, "ebay", 0, 6],
-    ["Carhartt detroit jacket", "Jackets", 80, 25, 35, true, 60, 110, "ebay", 0, 14],
-    ["Y2K graphic baby tee", "Tees", 50, 4, 20, true, 45, 24, "depop", 0, 5],
-    ["Levi's 550 jeans", "Bottoms", 75, 10, 30, true, 30, 32, "depop", 0, 8],
-    ["Nike center swoosh crewneck", "Sweatshirts & Hoodies", 40, 9, 20, true, 20, 45, "market", 0, 0],
-    ["Plain flannel", "Flannels & Button Ups", 85, 6, 25, true, 10, 18, "depop", 0, 7],
-    ["Trucker hat", "Hats & Accessories", 95, 3, 15, false],
-    ["Faded band tee", "Tees", 20, 12, 20, false]
+    ["Vintage Striped Quiksilver Shirt", "Shirts", 90, 4, 20, true, 70, 24.99, "depop", 0, 1],
+    ["Vintage Ocean Pacific Surf Shirt", "Shirts", 85, 5, 20, true, 75, 19.99, "depop", 0, 1],
+    ["Vintage Baggy Wrangler Carpenter Jeans", "Jeans & Carpenters", 80, 8, 25, true, 60, 19.99, "depop", 0, 1],
+    ["Vintage Light Wash Interstate Baggy Jeans", "Jeans & Carpenters", 75, 15, 30, true, 40, 159.99, "depop", 0, 1],
+    ["Y2K Billabong Surf Hoodie", "Hoodies & Crewnecks", 60, 10, 20, true, 30, 64.99, "depop", 0, 1],
+    ["Wrangler Carpenter Shorts", "Shorts", 70, 6, 20, true, 25, 19.99, "market", 0, 0],
+    ["Y2K Nike ACG Cargo Shorts", "Shorts", 95, 6, 20, false],
+    ["Vintage Adidas Long Sleeve Shirt", "Shirts", 20, 5, 20, false]
   ].map(([name, cat, b, cost, mins, sold, s, price, platform, shipC, shipCost], i) =>
     ({ id: i + 1, name, cat, bought: d(b), cost, mins, sold, soldDate: sold ? d(s) : "", price: price || 0, platform: platform || "ebay", shipC: shipC || 0, shipCost: shipCost || 0 }));
   store(demo); render();
