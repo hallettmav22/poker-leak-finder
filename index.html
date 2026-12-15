@@ -29,12 +29,19 @@
     <div class="card problem">
       <dl>
         <dt>The problem</dt>
-        <dd>I've run Goomba Grails, my vintage clothing resale business on eBay, Depop and at vintage markets, since my sophomore year of high school, but since starting at Gonzaga I've almost stopped selling. Sourcing, pricing and listing each item takes so long that I can't fit it around school, and I don't actually know which items, platforms or categories are worth my limited time.</dd>
+        <dd>I've run Goomba Grails, my vintage resale shop on Depop, eBay and at vintage markets, since high school, and have sold over 1,200 items. Since starting at Gonzaga I've almost stopped: sourcing, pricing and listing each item takes too long to fit around school, and I don't know which items or platforms are worth my limited time.</dd>
         <dt>How I found it</dt>
-        <dd>My sales have dropped off since I started college, and when I sat down to figure out why, the time per item was the problem: guessing at the thrift store whether something would make money, writing separate listings for eBay and Depop, and never tracking my real profit after fees and time.</dd>
+        <dd>I pulled my full Depop sales history. In my best 12 months (Feb 2024–Jan 2025) I sold 908 items, about 76 a month. During the school year at Gonzaga I've sold zero. Every sale since then came during summer break, when I had time, and I have 0 active listings right now.</dd>
         <dt>What "fixed" looks like</dt>
-        <dd>I can decide whether to buy an item in under a minute at the store, write a listing for both platforms in a few minutes instead of re-typing it, and see my real profit per hour so I only spend time on what pays. If it works, I'll be listing and selling again during the school year.</dd>
+        <dd>I can decide whether to buy an item in under a minute at the store, write a listing for both platforms in a few minutes, and see my real profit per hour. If it works, I'll be listing and making sales again during the school year instead of only in summer.</dd>
       </dl>
+    </div>
+
+
+    <div class="card">
+      <h3>Goomba Grails Depop sales by month</h3>
+      <p class="muted" style="margin-top:0">Items sold per month, from my Depop sales history (canceled orders removed). Shaded months are when I was in school at Gonzaga.</p>
+      <svg id="salesChart" viewBox="0 0 900 260" width="100%" role="img" aria-label="Bar chart of Goomba Grails items sold per month from July 2023 to December 2026"></svg>
     </div>
 
     <h2>2. The solution</h2>
@@ -77,5 +84,30 @@
   <footer class="site">
     Built by <strong>Maverick Hallett</strong> · Goomba Grails · BMIS 235 Final Project · Gonzaga University
   </footer>
+
+<script>
+// Items sold per month on Depop (canceled orders removed), pulled Dec 14, 2026
+const SALES = {"2023-07":31,"2023-08":51,"2023-09":21,"2023-10":30,"2023-11":4,"2023-12":42,"2024-01":51,"2024-02":85,"2024-03":123,"2024-04":119,"2024-05":105,"2024-06":80,"2024-07":66,"2024-08":96,"2024-09":73,"2024-10":56,"2024-11":21,"2024-12":39,"2025-01":45,"2025-02":25,"2025-03":3,"2025-04":2,"2025-05":1,"2025-06":3,"2025-07":4,"2026-05":27,"2026-06":42,"2026-07":1,"2026-08":1};
+(function () {
+  const months = [];
+  for (let y = 2023, m = 7; y < 2026 || (y === 2026 && m <= 12); m++) { if (m > 12) { m = 1; y++; } months.push(`${y}-${String(m).padStart(2, "0")}`); }
+  const inSchool = k => { const [y, m] = k.split("-").map(Number); return (y === 2025 && m >= 9) || (y === 2026 && (m <= 4 || m >= 9)); };
+  const W = 900, H = 260, L = 34, B = 30, T = 14, max = 130;
+  const bw = (W - L - 6) / months.length;
+  const y = v => H - B - v / max * (H - B - T);
+  let svg = "";
+  [0, 40, 80, 120].forEach(v => svg += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#e2d7c4"/><text x="${L - 6}" y="${y(v) + 4}" font-size="11" text-anchor="end" fill="#6d6358">${v}</text>`);
+  months.forEach((k, i) => {
+    const x = L + i * bw, v = SALES[k] || 0;
+    if (inSchool(k)) svg += `<rect x="${x}" y="${T}" width="${bw}" height="${H - B - T}" fill="#8a3b1f" opacity=".08"/>`;
+    svg += `<rect x="${x + 2}" y="${y(v)}" width="${bw - 4}" height="${H - B - y(v)}" fill="${inSchool(k) ? "#8a3b1f" : "#55643a"}" rx="2"><title>${k}: ${v} items</title></rect>`;
+    if (k.endsWith("-01") || i === 0) svg += `<text x="${x + 2}" y="${H - 10}" font-size="11" fill="#6d6358">${k.endsWith("-01") ? k.slice(0, 4) : "Jul 2023"}</text>`;
+  });
+  svg += `<text x="${L + 8}" y="${T + 14}" font-size="12" font-weight="700" fill="#241f1a">Peak: 123 items (Mar 2024)</text>`;
+  const sx = L + months.indexOf("2025-09") * bw;
+  svg += `<text x="${sx + 4}" y="${T + 14}" font-size="12" font-weight="700" fill="#8a3b1f">At Gonzaga: 0 sales during the school year</text>`;
+  document.getElementById("salesChart").innerHTML = svg;
+})();
+</script>
 </body>
 </html>

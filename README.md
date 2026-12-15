@@ -4,7 +4,7 @@ BMIS 235 Final Project, "Be a Curious Problem Solver," by Maverick Hallett.
 
 **Live site:** https://poker-leak-finder.mhallett.workers.dev/
 
-**Problem:** I've almost stopped selling on Goomba Grails, my vintage resale business, since starting college. Sourcing, pricing and listing each item takes too long to fit around school, and I don't know which items or platforms are worth my time.
+**Problem:** I sold over 1,200 items on Depop before college, peaking at about 76 items a month, but I have made zero sales during the school year since starting at Gonzaga. Sourcing, pricing and listing take too long to fit around school, and I don't know which items or platforms are worth my time.
 
 ## Tools
 - **Should I Buy It?** (`buy.html`, analytics): a calculator to use in the store. It takes the tag price and expected sale price, subtracts eBay/Depop fees and shipping, and gives profit, return, profit per hour, a Buy/Maybe/Pass verdict and a max price to pay.
