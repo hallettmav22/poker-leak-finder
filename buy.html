@@ -23,57 +23,51 @@
 
   <main class="wrap">
     <h1>Should I Buy It?</h1>
-    <p class="lead">Use it in the store. Enter the tag price and what it should sell for, and get an answer before you hit the register.</p>
+    <p class="lead">Two steps: tap what it is, type the price tag.</p>
 
     <div class="card">
-      <label>Quick pick (fills in my typical sale price)</label>
-      <div class="chips" id="quick" style="display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 .9rem">
-        <button type="button" class="btn small secondary" data-sale="22" data-mins="20">Shirt ~$22</button>
-        <button type="button" class="btn small secondary" data-sale="27" data-mins="20">Hoodie / crewneck ~$27</button>
-        <button type="button" class="btn small secondary" data-sale="20" data-mins="25">Jeans / carpenters ~$20</button>
-        <button type="button" class="btn small secondary" data-sale="18" data-mins="20">Shorts ~$18</button>
-        <button type="button" class="btn small secondary" data-sale="60" data-mins="25">Rare piece (Interstate, JNCO) ~$60+</button>
+      <label style="font-size:1rem">1. What is it?</label>
+      <div id="quick" style="display:flex;flex-wrap:wrap;gap:.4rem;margin:.3rem 0 1rem">
+        <button type="button" class="btn small secondary" data-sale="22" data-mins="20">Shirt</button>
+        <button type="button" class="btn small secondary" data-sale="27" data-mins="20">Hoodie / crewneck</button>
+        <button type="button" class="btn small secondary" data-sale="20" data-mins="25">Jeans / carpenters</button>
+        <button type="button" class="btn small secondary" data-sale="18" data-mins="20">Shorts</button>
+        <button type="button" class="btn small secondary" data-sale="60" data-mins="25">Rare piece</button>
       </div>
       <div class="form-grid">
-        <div><label for="cost">Price tag ($)</label><input id="cost" type="number" min="0" step="0.01" value="5"></div>
-        <div><label for="sale">Expected sale price ($)</label><input id="sale" type="number" min="0" step="0.01" value="22"><div class="hint">Typical prices come from my past Depop sales. Check sold comps for anything unusual.</div></div>
-        <div><label for="shipCharged">Shipping buyer pays ($)</label><input id="shipCharged" type="number" min="0" step="0.01" value="0"><div class="hint">0 if you offer free shipping.</div></div>
-        <div><label for="shipCost">Your shipping cost ($)</label><input id="shipCost" type="number" min="0" step="0.01" value="1"><div class="hint">What you pay: mailer, plus the label if the buyer doesn't pay it.</div></div>
-        <div><label for="extra">Other costs ($)</label><input id="extra" type="number" min="0" step="0.01" value="0"><div class="hint">Cleaning, repairs, gas.</div></div>
-        <div><label for="mins">Minutes of work</label><input id="mins" type="number" min="1" step="1" value="25"><div class="hint">Photos, listing, packing.</div></div>
+        <div><label for="cost" style="font-size:1rem">2. Price tag ($)</label><input id="cost" type="number" min="0" step="0.01" value="5" inputmode="decimal" style="font-size:1.3rem"></div>
+        <div><label for="sale" style="font-size:1rem">Sells for ($)</label><input id="sale" type="number" min="0" step="0.01" value="22" inputmode="decimal" style="font-size:1.3rem"><div class="hint">Filled in from my usual Depop prices. Change it if this piece is special.</div></div>
       </div>
-      <details style="margin-top:.75rem">
-        <summary><strong>My buying rules</strong> (change anytime)</summary>
-        <div class="form-grid" style="margin-top:.5rem">
-          <div><label for="minProfit">Minimum profit ($)</label><input id="minProfit" type="number" min="0" step="1" value="10"></div>
-          <div><label for="minRoi">Minimum return (%)</label><input id="minRoi" type="number" min="0" step="5" value="100"></div>
-          <div><label for="minHourly">Minimum $ per hour</label><input id="minHourly" type="number" min="0" step="1" value="20"></div>
-        </div>
-      </details>
     </div>
 
     <div id="verdict" class="verdict"></div>
-    <p id="why" class="muted" style="text-align:center;margin-top:-.25rem"></p>
-
-    <div class="card" style="overflow-x:auto">
-      <h3>Profit by platform</h3>
-      <table class="compare">
-        <thead><tr><th>Platform</th><th>Fees</th><th>Profit</th><th>Return</th><th>$ / hour</th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
-      <p class="hint">Return = profit ÷ what you paid. In-person sales skip shipping costs.</p>
-    </div>
-
-    <div class="card">
-      <h3>Max price to pay</h3>
-      <p id="maxPay"></p>
-    </div>
+    <p id="simple" style="text-align:center;font-size:1.15rem;margin:-.25rem 0 .35rem"></p>
+    <p id="maxPay" class="muted" style="text-align:center;margin-top:0"></p>
 
     <details class="card">
-      <summary><strong>Platform fees</strong> (edit if they change)</summary>
-      <div id="feeEdit" style="margin-top:.75rem"></div>
+      <summary><strong>More details</strong> (shipping, other platforms, my rules, fees)</summary>
+      <div class="form-grid" style="margin-top:.75rem">
+        <div><label for="shipCharged">Shipping buyer pays ($)</label><input id="shipCharged" type="number" min="0" step="0.01" value="0"></div>
+        <div><label for="shipCost">My shipping cost ($)</label><input id="shipCost" type="number" min="0" step="0.01" value="1"><div class="hint">Mailer, plus the label if the buyer doesn't pay it.</div></div>
+        <div><label for="extra">Other costs ($)</label><input id="extra" type="number" min="0" step="0.01" value="0"></div>
+        <div><label for="mins">Minutes of work</label><input id="mins" type="number" min="1" step="1" value="20"></div>
+      </div>
+      <h3 style="margin-top:1rem">My rules for "Buy it"</h3>
+      <div class="form-grid">
+        <div><label for="minProfit">Minimum profit ($)</label><input id="minProfit" type="number" min="0" step="1" value="10"></div>
+        <div><label for="minRoi">Minimum return (%)</label><input id="minRoi" type="number" min="0" step="5" value="100"></div>
+        <div><label for="minHourly">Minimum $ per hour</label><input id="minHourly" type="number" min="0" step="1" value="20"></div>
+      </div>
+      <p id="why" class="muted"></p>
+      <h3 style="margin-top:1rem">Profit by platform</h3>
+      <div style="overflow-x:auto"><table class="compare">
+        <thead><tr><th>Platform</th><th>Fees</th><th>Profit</th><th>Return</th><th>$ / hour</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <h3 style="margin-top:1rem">Platform fees</h3>
+      <div id="feeEdit"></div>
       <p><button class="btn small secondary" id="resetFees" type="button">Reset to defaults</button></p>
-      <p class="hint">Defaults are US rates as of December 2026: eBay 13.6% + $0.40 per order (most clothing), Depop 3.3% + $0.45 (payment processing; no selling fee in the US). Boosted or promoted listings cost extra.</p>
+      <p class="hint">Defaults are US rates as of December 2026: eBay 13.6% + $0.40 per order, Depop 3.3% + $0.45 (no selling fee in the US). Boosted listings cost extra.</p>
     </details>
   </main>
 
@@ -86,12 +80,12 @@
 const $ = id => document.getElementById(id);
 const num = id => parseFloat($(id).value) || 0;
 const IDS = ["cost", "sale", "shipCharged", "shipCost", "extra", "mins", "minProfit", "minRoi", "minHourly"];
-try { const s = JSON.parse(localStorage.getItem("gg.buy")); if (s) IDS.forEach(k => { if (s[k] !== undefined) $(k).value = s[k]; }); } catch (e) {}
+try { localStorage.removeItem("gg.buy"); const s = JSON.parse(localStorage.getItem("gg.buy2")); if (s) IDS.filter(k => !["cost", "sale"].includes(k)).forEach(k => { if (s[k] !== undefined) $(k).value = s[k]; }); } catch (e) {}
 
 function calc() {
   const cost = num("cost"), sale = num("sale"), shipC = num("shipCharged"), shipCost = num("shipCost"),
         extra = num("extra"), mins = Math.max(1, num("mins"));
-  try { localStorage.setItem("gg.buy", JSON.stringify(Object.fromEntries(IDS.map(k => [k, $(k).value])))); } catch (e) {}
+  try { localStorage.setItem("gg.buy2", JSON.stringify(Object.fromEntries(IDS.map(k => [k, $(k).value])))); } catch (e) {}
   const fees = getFees();
   const results = Object.keys(fees).map(p => {
     const inPerson = p === "market";
@@ -116,6 +110,7 @@ function calc() {
   else if (passed === 3) { v.className = "verdict buy"; v.textContent = "BUY IT"; }
   else if (passed === 2 && best.profit > 0) { v.className = "verdict maybe"; v.textContent = "MAYBE"; }
   else { v.className = "verdict pass"; v.textContent = "PASS"; }
+  $("simple").innerHTML = sale > 0 ? `You'd make about <strong class="${cls(best.profit)}">${money(best.profit)}</strong> selling on ${best.name}.` : "";
   if (sale > 0) $("why").innerHTML = `Best online: <strong>${best.name}</strong> · ` + rules.map(r => `${r[0] ? "✓" : "✗"} ${r[1]}`).join(" · ");
 
   // Highest tag price that still meets the profit and ROI rules on the best platform
@@ -125,8 +120,7 @@ function calc() {
   const byRoi = (netBeforeCost - r * extra) / (1 + r);
   const maxPay = Math.max(0, Math.min(byProfit, byRoi));
   $("maxPay").innerHTML = sale > 0
-    ? `To hit your rules selling on ${best.name}, pay no more than <strong>${money(maxPay)}</strong> for this item.`
-    : "Enter an expected sale price.";
+    ? `Don't pay more than ${money(maxPay)} for it.` : "";
 }
 
 function drawFeeEditor() {
@@ -143,7 +137,8 @@ $("feeEdit").addEventListener("input", e => {
   const fees = getFees(); fees[k][f] = parseFloat(e.target.value) || 0; saveFees(fees); calc();
 });
 $("resetFees").addEventListener("click", () => { try { localStorage.removeItem("gg.fees"); } catch (e) {} drawFeeEditor(); calc(); });
-document.getElementById("quick").addEventListener("click", e => { const b = e.target.closest("[data-sale]"); if (!b) return; $("sale").value = b.dataset.sale; $("mins").value = b.dataset.mins; calc(); });
+document.getElementById("quick").addEventListener("click", e => { const b = e.target.closest("[data-sale]"); if (!b) return; $("sale").value = b.dataset.sale; $("mins").value = b.dataset.mins;
+  document.querySelectorAll("#quick button").forEach(x => { x.classList.toggle("secondary", x !== b); }); calc(); });
 document.querySelectorAll("main input:not([data-k])").forEach(i => i.addEventListener("input", calc));
 drawFeeEditor(); calc();
 </script>
