@@ -4,7 +4,7 @@ BMIS 235 Final Project, "Be a Curious Problem Solver," by Maverick Hallett.
 
 **Live site:** https://poker-leak-finder.mhallett.workers.dev/
 
-**Problem:** Running my vintage resale shop, Goomba Grails, takes too much time per item (sourcing, pricing and listing) for me to keep selling while I'm a full-time student.
+**Problem:** I stopped selling on my vintage resale shop, Goomba Grails, once I got to Gonzaga because it took too much time, especially researching each item before selling it, and I didn't have space to store everything.
 
 ## Tools
 - **Should I Buy It?** (`buy.html`, analytics): a calculator to use in the store. It takes the tag price and expected sale price, subtracts eBay/Depop fees and shipping, and gives profit, return, profit per hour, a Buy/Maybe/Pass verdict and a max price to pay.
