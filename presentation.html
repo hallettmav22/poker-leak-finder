@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Author: Maverick Hallett -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="Maverick Hallett">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Presentation · Goomba Grails · Maverick Hallett</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { background: var(--ink); }
+    .slide { min-height: 100vh; display: none; flex-direction: column; justify-content: center; padding: 3vh 5vw; background: var(--bg); }
+    .slide.active { display: flex; }
+    .top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .5rem; border-bottom: 4px solid var(--mustard); padding-bottom: 1.2vh; margin-bottom: 3vh; }
+    .top h1 { font-size: clamp(2rem, 4.4vw, 3.6rem); margin: 0; }
+    .top .sub { font-size: clamp(1rem, 1.6vw, 1.35rem); color: var(--muted); font-weight: 600; }
+    .top .sub span { color: var(--brand); font-weight: 900; text-transform: uppercase; letter-spacing: .04em; }
+    .layout { display: grid; grid-template-columns: 1.55fr 1fr; gap: 3vw; align-items: start; }
+    .lines dt { font-weight: 900; color: var(--brand); font-size: clamp(1rem, 1.5vw, 1.25rem); text-transform: uppercase; letter-spacing: .05em; margin-top: 2vh; }
+    .lines dt:first-child { margin-top: 0; }
+    .lines dd { margin: .3rem 0 0; font-size: clamp(1.05rem, 1.65vw, 1.4rem); line-height: 1.45; }
+    .cards { display: grid; gap: 2vh; }
+    .navcard { display: block; text-decoration: none; color: inherit; background: var(--paper); border: 3px solid var(--line); border-radius: 14px; padding: 2.4vh 1.6vw; transition: transform .12s, border-color .12s; }
+    .navcard:hover { transform: translateY(-3px); border-color: var(--mustard); }
+    .navcard h2 { border: 0; margin: 0 0 .4rem; padding: 0; font-size: clamp(1.4rem, 2.4vw, 2.1rem); color: var(--brand); }
+    .navcard p { margin: 0; font-size: clamp(.95rem, 1.35vw, 1.15rem); color: var(--muted); }
+    .navcard.primary { background: var(--brand); border-color: var(--brand); }
+    .navcard.primary h2, .navcard.primary p { color: #fff; }
+    .mini { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 1.4vh 1vw .6vh; }
+    .mini .cap { font-size: .85rem; color: var(--muted); margin: 0 0 .2rem; font-weight: 600; }
+    .take { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; }
+    .take .card h2 { border: 0; padding: 0; margin: 0 0 .6rem; font-size: clamp(1.2rem, 2vw, 1.7rem); color: var(--brand); }
+    .take .card p { font-size: clamp(1rem, 1.45vw, 1.25rem); line-height: 1.5; margin: 0; }
+    .back { margin-top: 3vh; font-weight: 700; color: var(--brand); text-decoration: none; font-size: 1.1rem; }
+    .exit { position: fixed; right: 12px; bottom: 10px; font-size: .8rem; color: var(--muted); }
+    @media (max-width: 800px) { .layout, .take { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <!-- Slide 1: home -->
+  <section class="slide" id="home">
+    <div class="top">
+      <h1>Maverick Hallett</h1>
+      <div class="sub"><span>Goomba Grails</span> · BMIS 235 Final Project</div>
+    </div>
+    <div class="layout">
+      <div>
+        <dl class="lines">
+          <dt>The problem</dt>
+          <dd>I've run Goomba Grails, my vintage resale shop, since high school and sold over 1,200 items. At Gonzaga I've almost stopped: sourcing, pricing and listing each item takes too long to fit around school.</dd>
+          <dt>How I found it</dt>
+          <dd>My Depop sales history: about 76 items a month at my peak, and zero sales during the school year since I started college. Every sale since then has come during summer break.</dd>
+          <dt>What "fixed" looks like</dt>
+          <dd>Decide whether to buy in under a minute, list in a few minutes for Depop and eBay, see my real profit, and be selling again during the school year.</dd>
+        </dl>
+      </div>
+      <div class="cards">
+        <a class="navcard primary" href="buy.html">
+          <h2>The solution →</h2>
+          <p>Goomba Grails Seller Toolkit: Should I Buy It?, Listing Generator and Profit Tracker. Live demo.</p>
+        </a>
+        <a class="navcard" href="#takeaways">
+          <h2>Takeaways →</h2>
+          <p>What I learned, and what was hardest.</p>
+        </a>
+        <div class="mini">
+          <p class="cap">Items sold per month on Depop (shaded = school year at Gonzaga)</p>
+          <svg id="miniChart" viewBox="0 0 400 110" width="100%" role="img" aria-label="Items sold per month, dropping to zero during the school year"></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 2: takeaways -->
+  <section class="slide" id="takeaways">
+    <div class="top">
+      <h1>Takeaways</h1>
+      <div class="sub">Maverick Hallett · <span>Goomba Grails</span></div>
+    </div>
+    <div class="take">
+      <div class="card">
+        <h2>What did this make you think?</h2>
+        <p>My business didn't stop because people stopped buying. It stopped because every item takes time I don't have during school. The real problem was time per item, not sales.</p>
+      </div>
+      <div class="card">
+        <h2>The biggest lesson</h2>
+        <p>Start with your own real data. Pulling my sales history turned "I don't sell much anymore" into a problem I could prove, and building tools from my own listings made them actually fit how I work.</p>
+      </div>
+      <div class="card">
+        <h2>The hardest part</h2>
+        <p>Picking the right problem. I started with a different idea and switched late to Goomba Grails because it was more real to me. Testing with my roommate Zach also showed the calculator was too complicated, so I cut it down to two steps.</p>
+      </div>
+    </div>
+    <a class="back" href="#home">← Back to home</a>
+  </section>
+
+  <a class="exit" href="index.html">Exit to site</a>
+
+<script>
+function show() {
+  const id = (location.hash || "#home").slice(1);
+  document.querySelectorAll(".slide").forEach(s => s.classList.toggle("active", s.id === (id === "takeaways" ? "takeaways" : "home")));
+  window.scrollTo(0, 0);
+}
+addEventListener("hashchange", show); show();
+document.addEventListener("keydown", e => {
+  if (["ArrowRight", "PageDown", " "].includes(e.key) && location.hash !== "#takeaways") location.hash = "#takeaways";
+  if (["ArrowLeft", "PageUp", "Escape"].includes(e.key) && location.hash === "#takeaways") location.hash = "#home";
+});
+// Items sold per month on Depop (canceled orders removed)
+const SALES = {"2023-07":31,"2023-08":51,"2023-09":21,"2023-10":30,"2023-11":4,"2023-12":42,"2024-01":51,"2024-02":85,"2024-03":123,"2024-04":119,"2024-05":105,"2024-06":80,"2024-07":66,"2024-08":96,"2024-09":73,"2024-10":56,"2024-11":21,"2024-12":39,"2025-01":45,"2025-02":25,"2025-03":3,"2025-04":2,"2025-05":1,"2025-06":3,"2025-07":4,"2026-05":27,"2026-06":42,"2026-07":1,"2026-08":1};
+(function () {
+  const months = []; for (let y = 2023, m = 7; y < 2026 || (y === 2026 && m <= 12); m++) { if (m > 12) { m = 1; y++; } months.push(`${y}-${String(m).padStart(2, "0")}`); }
+  const school = k => { const [y, m] = k.split("-").map(Number); return (y === 2025 && m >= 9) || (y === 2026 && (m <= 4 || m >= 9)); };
+  const W = 400, H = 110, B = 4, bw = W / months.length;
+  let s = "";
+  months.forEach((k, i) => {
+    const v = SALES[k] || 0, h = v / 125 * (H - B - 4), x = i * bw;
+    if (school(k)) s += `<rect x="${x}" y="0" width="${bw}" height="${H - B}" fill="#8a3b1f" opacity=".1"/>`;
+    s += `<rect x="${x + 1}" y="${H - B - h}" width="${bw - 2}" height="${h}" fill="#55643a" rx="1"/>`;
+  });
+  s += `<line x1="0" x2="${W}" y1="${H - B}" y2="${H - B}" stroke="#cdbfa8"/>`;
+  document.getElementById("miniChart").innerHTML = s;
+})();
+</script>
+</body>
+</html>
