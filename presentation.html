@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="author" content="Maverick Hallett">
   <meta name="robots" content="noindex, nofollow">
-  <title>Presentation · Goomba Grails · Maverick Hallett</title>
+  <title>Maverick Hallett · BMIS 235 Final Presentation</title>
   <link rel="stylesheet" href="style.css">
   <style>
     body { background: var(--ink); }
@@ -42,32 +42,28 @@
   <section class="slide" id="home">
     <div class="top">
       <h1>Maverick Hallett</h1>
-      <div class="sub"><span>Goomba Grails</span> · BMIS 235 Final Project</div>
+      <div class="sub">BMIS 235 · Final Project</div>
     </div>
     <div class="layout">
       <div>
         <dl class="lines">
           <dt>The problem</dt>
-          <dd>I've run Goomba Grails, my vintage resale shop, since high school and sold over 1,200 items. At Gonzaga I've almost stopped: sourcing, pricing and listing each item takes too long to fit around school.</dd>
+          <dd>Running my vintage resale shop, Goomba Grails, takes too much time per item (sourcing, pricing and listing) for me to keep selling while I'm a full-time student.</dd>
           <dt>How I found it</dt>
-          <dd>My Depop sales history: about 76 items a month at my peak, and zero sales during the school year since I started college. Every sale since then has come during summer break.</dd>
+          <dd>My Depop sales history shows about 76 items sold a month at my peak, but zero sales during the school year since I started at Gonzaga.</dd>
           <dt>What "fixed" looks like</dt>
-          <dd>Decide whether to buy in under a minute, list in a few minutes for Depop and eBay, see my real profit, and be selling again during the school year.</dd>
+          <dd>I can decide whether to buy an item in under a minute and list it in a few minutes, and I'm making sales again during the school year.</dd>
         </dl>
       </div>
       <div class="cards">
         <a class="navcard primary" href="buy.html">
           <h2>The solution →</h2>
-          <p>Goomba Grails Seller Toolkit: Should I Buy It?, Listing Generator and Profit Tracker. Live demo.</p>
+          <p>Opens my live tool, the Goomba Grails Seller Toolkit. I'll show it working, then come back.</p>
         </a>
         <a class="navcard" href="#takeaways">
           <h2>Takeaways →</h2>
           <p>What I learned, and what was hardest.</p>
         </a>
-        <div class="mini">
-          <p class="cap">Items sold per month on Depop (shaded = school year at Gonzaga)</p>
-          <svg id="miniChart" viewBox="0 0 400 110" width="100%" role="img" aria-label="Items sold per month, dropping to zero during the school year"></svg>
-        </div>
       </div>
     </div>
   </section>
@@ -76,7 +72,7 @@
   <section class="slide" id="takeaways">
     <div class="top">
       <h1>Takeaways</h1>
-      <div class="sub">Maverick Hallett · <span>Goomba Grails</span></div>
+      <div class="sub">Maverick Hallett · BMIS 235 · Final Project</div>
     </div>
     <div class="take">
       <div class="card">
@@ -108,21 +104,6 @@ document.addEventListener("keydown", e => {
   if (["ArrowRight", "PageDown", " "].includes(e.key) && location.hash !== "#takeaways") location.hash = "#takeaways";
   if (["ArrowLeft", "PageUp", "Escape"].includes(e.key) && location.hash === "#takeaways") location.hash = "#home";
 });
-// Items sold per month on Depop (canceled orders removed)
-const SALES = {"2023-07":31,"2023-08":51,"2023-09":21,"2023-10":30,"2023-11":4,"2023-12":42,"2024-01":51,"2024-02":85,"2024-03":123,"2024-04":119,"2024-05":105,"2024-06":80,"2024-07":66,"2024-08":96,"2024-09":73,"2024-10":56,"2024-11":21,"2024-12":39,"2025-01":45,"2025-02":25,"2025-03":3,"2025-04":2,"2025-05":1,"2025-06":3,"2025-07":4,"2026-05":27,"2026-06":42,"2026-07":1,"2026-08":1};
-(function () {
-  const months = []; for (let y = 2023, m = 7; y < 2026 || (y === 2026 && m <= 12); m++) { if (m > 12) { m = 1; y++; } months.push(`${y}-${String(m).padStart(2, "0")}`); }
-  const school = k => { const [y, m] = k.split("-").map(Number); return (y === 2025 && m >= 9) || (y === 2026 && (m <= 4 || m >= 9)); };
-  const W = 400, H = 110, B = 4, bw = W / months.length;
-  let s = "";
-  months.forEach((k, i) => {
-    const v = SALES[k] || 0, h = v / 125 * (H - B - 4), x = i * bw;
-    if (school(k)) s += `<rect x="${x}" y="0" width="${bw}" height="${H - B}" fill="#8a3b1f" opacity=".1"/>`;
-    s += `<rect x="${x + 1}" y="${H - B - h}" width="${bw - 2}" height="${h}" fill="#55643a" rx="1"/>`;
-  });
-  s += `<line x1="0" x2="${W}" y1="${H - B}" y2="${H - B}" stroke="#cdbfa8"/>`;
-  document.getElementById("miniChart").innerHTML = s;
-})();
 </script>
 </body>
 </html>
