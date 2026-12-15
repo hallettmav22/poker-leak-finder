@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Author: Maverick Hallett -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="Maverick Hallett">
+  <title>Should I Buy It? · Goomba Grails</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <a class="brand" href="index.html">Goomba <span>Grails</span></a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="buy.html" aria-current="page">Should I Buy It?</a>
+        <a href="listing.html">Listing Generator</a>
+        <a href="tracker.html">Profit Tracker</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Should I Buy It?</h1>
+    <p class="lead">Use it in the store. Enter the tag price and what it should sell for, and get an answer before you hit the register.</p>
+
+    <div class="card">
+      <div class="form-grid">
+        <div><label for="cost">Price tag ($)</label><input id="cost" type="number" min="0" step="0.01" value="8"></div>
+        <div><label for="sale">Expected sale price ($)</label><input id="sale" type="number" min="0" step="0.01" value="40"><div class="hint">Check sold listings on eBay for comps.</div></div>
+        <div><label for="shipCharged">Shipping buyer pays ($)</label><input id="shipCharged" type="number" min="0" step="0.01" value="0"><div class="hint">0 if you offer free shipping.</div></div>
+        <div><label for="shipCost">Your shipping cost ($)</label><input id="shipCost" type="number" min="0" step="0.01" value="7"><div class="hint">Label + mailer. 0 for in-person.</div></div>
+        <div><label for="extra">Other costs ($)</label><input id="extra" type="number" min="0" step="0.01" value="0"><div class="hint">Cleaning, repairs, gas.</div></div>
+        <div><label for="mins">Minutes of work</label><input id="mins" type="number" min="1" step="1" value="25"><div class="hint">Photos, listing, packing.</div></div>
+      </div>
+      <details style="margin-top:.75rem">
+        <summary><strong>My buying rules</strong> (change anytime)</summary>
+        <div class="form-grid" style="margin-top:.5rem">
+          <div><label for="minProfit">Minimum profit ($)</label><input id="minProfit" type="number" min="0" step="1" value="15"></div>
+          <div><label for="minRoi">Minimum return (%)</label><input id="minRoi" type="number" min="0" step="5" value="100"></div>
+          <div><label for="minHourly">Minimum $ per hour</label><input id="minHourly" type="number" min="0" step="1" value="20"></div>
+        </div>
+      </details>
+    </div>
+
+    <div id="verdict" class="verdict"></div>
+    <p id="why" class="muted" style="text-align:center;margin-top:-.25rem"></p>
+
+    <div class="card" style="overflow-x:auto">
+      <h3>Profit by platform</h3>
+      <table class="compare">
+        <thead><tr><th>Platform</th><th>Fees</th><th>Profit</th><th>Return</th><th>$ / hour</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="hint">Return = profit ÷ what you paid. In-person sales skip shipping costs.</p>
+    </div>
+
+    <div class="card">
+      <h3>Max price to pay</h3>
+      <p id="maxPay"></p>
+    </div>
+
+    <details class="card">
+      <summary><strong>Platform fees</strong> (edit if they change)</summary>
+      <div id="feeEdit" style="margin-top:.75rem"></div>
+      <p><button class="btn small secondary" id="resetFees" type="button">Reset to defaults</button></p>
+      <p class="hint">Defaults are US rates as of December 2026: eBay 13.6% + $0.40 per order (most clothing), Depop 3.3% + $0.45 (payment processing; no selling fee in the US). Boosted or promoted listings cost extra.</p>
+    </details>
+  </main>
+
+  <footer class="site">
+    Built by <strong>Maverick Hallett</strong> · Goomba Grails · BMIS 235 Final Project · Gonzaga University
+  </footer>
+
+<script src="fees.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const num = id => parseFloat($(id).value) || 0;
+const IDS = ["cost", "sale", "shipCharged", "shipCost", "extra", "mins", "minProfit", "minRoi", "minHourly"];
+try { const s = JSON.parse(localStorage.getItem("gg.buy")); if (s) IDS.forEach(k => { if (s[k] !== undefined) $(k).value = s[k]; }); } catch (e) {}
+
+function calc() {
+  const cost = num("cost"), sale = num("sale"), shipC = num("shipCharged"), shipCost = num("shipCost"),
+        extra = num("extra"), mins = Math.max(1, num("mins"));
+  try { localStorage.setItem("gg.buy", JSON.stringify(Object.fromEntries(IDS.map(k => [k, $(k).value])))); } catch (e) {}
+  const fees = getFees();
+  const results = Object.keys(fees).map(p => {
+    const inPerson = p === "market";
+    const fee = platformFee(p, sale, inPerson ? 0 : shipC);
+    const profit = sale + (inPerson ? 0 : shipC) - fee - cost - extra - (inPerson ? 0 : shipCost);
+    const workMins = inPerson ? Math.max(5, mins * 0.6) : mins; // no listing/packing for in-person
+    return { p, name: fees[p].name, fee, profit, roi: cost + extra > 0 ? profit / (cost + extra) * 100 : Infinity, hourly: profit / (workMins / 60) };
+  });
+  const online = results.filter(r => r.p !== "market");
+  const best = online.reduce((a, b) => b.profit > a.profit ? b : a);
+  $("rows").innerHTML = results.map(r => `<tr class="${r === best ? "best" : ""}"><td>${r.name}${r === best ? " ★" : ""}</td><td>${money(r.fee)}</td>
+    <td class="${cls(r.profit)}">${money(r.profit)}</td><td>${isFinite(r.roi) ? r.roi.toFixed(0) + "%" : "–"}</td><td>${money(r.hourly)}</td></tr>`).join("");
+
+  const rules = [
+    [best.profit >= num("minProfit"), `profit ${money(best.profit)} vs. your ${money(num("minProfit"))} minimum`],
+    [best.roi >= num("minRoi"), `return ${isFinite(best.roi) ? best.roi.toFixed(0) + "%" : "∞"} vs. ${num("minRoi")}%`],
+    [best.hourly >= num("minHourly"), `${money(best.hourly)}/hr vs. ${money(num("minHourly"))}/hr`]
+  ];
+  const passed = rules.filter(r => r[0]).length;
+  const v = $("verdict");
+  if (sale <= 0) { v.className = "verdict maybe"; v.textContent = "Enter an expected sale price"; $("why").textContent = ""; }
+  else if (passed === 3) { v.className = "verdict buy"; v.textContent = "BUY IT"; }
+  else if (passed === 2 && best.profit > 0) { v.className = "verdict maybe"; v.textContent = "MAYBE"; }
+  else { v.className = "verdict pass"; v.textContent = "PASS"; }
+  if (sale > 0) $("why").innerHTML = `Best online: <strong>${best.name}</strong> · ` + rules.map(r => `${r[0] ? "✓" : "✗"} ${r[1]}`).join(" · ");
+
+  // Highest tag price that still meets the profit and ROI rules on the best platform
+  const netBeforeCost = best.profit + cost; // profit if the item were free (other costs already taken out)
+  const r = num("minRoi") / 100;
+  const byProfit = netBeforeCost - num("minProfit");
+  const byRoi = (netBeforeCost - r * extra) / (1 + r);
+  const maxPay = Math.max(0, Math.min(byProfit, byRoi));
+  $("maxPay").innerHTML = sale > 0
+    ? `To hit your rules selling on ${best.name}, pay no more than <strong>${money(maxPay)}</strong> for this item.`
+    : "Enter an expected sale price.";
+}
+
+function drawFeeEditor() {
+  const f = getFees();
+  $("feeEdit").innerHTML = Object.entries(f).map(([k, v]) => `
+    <div class="form-grid" style="margin-bottom:.5rem;align-items:end">
+      <div><label>${v.name}</label><div class="hint">${v.note}</div></div>
+      <div><label for="pct-${k}">% of sale</label><input id="pct-${k}" data-k="${k}" data-f="pct" type="number" step="0.1" value="${v.pct}"></div>
+      <div><label for="flat-${k}">+ per order ($)</label><input id="flat-${k}" data-k="${k}" data-f="flat" type="number" step="0.05" value="${v.flat}"></div>
+    </div>`).join("");
+}
+$("feeEdit").addEventListener("input", e => {
+  const { k, f } = e.target.dataset; if (!k) return;
+  const fees = getFees(); fees[k][f] = parseFloat(e.target.value) || 0; saveFees(fees); calc();
+});
+$("resetFees").addEventListener("click", () => { try { localStorage.removeItem("gg.fees"); } catch (e) {} drawFeeEditor(); calc(); });
+document.querySelectorAll("main input:not([data-k])").forEach(i => i.addEventListener("input", calc));
+drawFeeEditor(); calc();
+</script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Author: Maverick Hallett -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="Maverick Hallett">
+  <title>Listing Generator · Goomba Grails</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <a class="brand" href="index.html">Goomba <span>Grails</span></a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="buy.html">Should I Buy It?</a>
+        <a href="listing.html" aria-current="page">Listing Generator</a>
+        <a href="tracker.html">Profit Tracker</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Listing Generator</h1>
+    <p class="lead">Fill in the item once. Get an eBay title, an eBay description and a Depop description, ready to copy.</p>
+
+    <form class="card" id="f" autocomplete="off">
+      <div class="form-grid">
+        <div><label for="brand">Brand</label><input id="brand" placeholder="e.g. Harley Davidson"></div>
+        <div><label for="type">Item type</label>
+          <select id="type">
+            <option>T-Shirt</option><option>Long Sleeve Tee</option><option>Hoodie</option><option>Crewneck Sweatshirt</option>
+            <option>Jacket</option><option>Flannel</option><option>Button Up Shirt</option><option>Sweater</option>
+            <option>Jeans</option><option>Pants</option><option>Shorts</option><option>Hat</option><option>Other</option>
+          </select></div>
+        <div><label for="era">Era</label>
+          <select id="era"><option value="">–</option><option>70s</option><option>80s</option><option>90s</option><option>Y2K</option><option>2010s</option><option>Modern</option></select></div>
+        <div><label for="gender">Fit</label>
+          <select id="gender"><option>Mens</option><option>Womens</option><option>Unisex</option></select></div>
+        <div><label for="size">Tag size</label><input id="size" placeholder="e.g. XL"></div>
+        <div><label for="fits">Fits like (optional)</label><input id="fits" placeholder="e.g. Boxy L"></div>
+        <div><label for="color">Color</label><input id="color" placeholder="e.g. Faded Black"></div>
+        <div><label for="material">Material (optional)</label><input id="material" placeholder="e.g. 100% Cotton"></div>
+      </div>
+      <div class="form-grid" style="margin-top:.75rem">
+        <div style="grid-column: span 2"><label for="details">Graphic / key details</label><input id="details" placeholder="e.g. Single stitch, eagle graphic, Made in USA"></div>
+        <div><label for="cond">Condition</label>
+          <select id="cond"><option>Excellent</option><option selected>Great</option><option>Good</option><option>Fair</option></select></div>
+        <div><label for="flaws">Flaws</label><input id="flaws" placeholder="e.g. small hole on hem (pictured)"></div>
+      </div>
+      <fieldset style="border:1px solid var(--line);border-radius:8px;margin:1rem 0 .5rem;padding:.6rem .9rem">
+        <legend style="font-weight:700">Measurements (inches, laid flat)</legend>
+        <div class="form-grid">
+          <div><label for="p2p">Pit to pit</label><input id="p2p" type="number" step="0.5"></div>
+          <div><label for="len">Length</label><input id="len" type="number" step="0.5"></div>
+          <div><label for="waist">Waist</label><input id="waist" type="number" step="0.5"></div>
+          <div><label for="inseam">Inseam</label><input id="inseam" type="number" step="0.5"></div>
+        </div>
+        <p class="hint">Fill in what applies: pit to pit and length for tops, waist and inseam for bottoms.</p>
+      </fieldset>
+      <div class="form-grid">
+        <div style="grid-column: span 2"><label for="tags">Style keywords (optional)</label><input id="tags" placeholder="e.g. streetwear, biker, grunge"></div>
+        <div><label for="ship">Shipping note</label>
+          <select id="ship"><option>Ships next business day</option><option>Ships within 2 business days</option><option>Free shipping</option></select></div>
+      </div>
+      <p style="margin-bottom:0"><button type="button" class="btn secondary small" id="example">Fill example</button>
+        <button type="reset" class="btn secondary small">Clear</button></p>
+    </form>
+
+    <div class="card">
+      <div class="out-head"><h3>eBay title</h3><span><span class="count" id="titleCount"></span> <button class="btn small" data-copy="ebayTitle">Copy</button></span></div>
+      <div class="out" id="ebayTitle"></div>
+
+      <div class="out-head"><h3>eBay description</h3><button class="btn small" data-copy="ebayDesc">Copy</button></div>
+      <div class="out" id="ebayDesc"></div>
+
+      <div class="out-head"><h3>Depop description</h3><span><span class="count" id="depopCount"></span> <button class="btn small" data-copy="depopDesc">Copy</button></span></div>
+      <div class="out" id="depopDesc"></div>
+      <p class="hint">eBay titles max out at 80 characters, so the generator drops lower-value words to fit. Depop allows 5 hashtags.</p>
+    </div>
+  </main>
+
+  <footer class="site">
+    Built by <strong>Maverick Hallett</strong> · Goomba Grails · BMIS 235 Final Project · Gonzaga University
+  </footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const v = id => $(id).value.trim();
+const BOTTOMS = ["Jeans", "Pants", "Shorts"];
+const COND_TEXT = {
+  Excellent: "Excellent vintage condition, no flaws.",
+  Great: "Great vintage condition with light wear.",
+  Good: "Good vintage condition with normal wear.",
+  Fair: "Fair condition, worn in. See flaws and photos."
+};
+const titleCase = s => s.replace(/\b\w/g, c => c.toUpperCase());
+
+function build() {
+  const brand = titleCase(v("brand")), type = v("type") === "Other" ? "" : v("type"), era = v("era"),
+        size = v("size").toUpperCase(), color = titleCase(v("color")), details = v("details"),
+        gender = v("gender"), cond = v("cond"), flaws = v("flaws");
+  const eraWord = era && era !== "Modern" ? (era === "Y2K" ? "Y2K" : "Vintage " + era) : "";
+
+  // eBay title: most important words first, then drop extras until it fits 80 characters
+  const parts = [
+    { t: eraWord, keep: true }, { t: brand, keep: true }, { t: titleCase(details.split(",")[0]?.trim() || ""), keep: false },
+    { t: type, keep: true }, { t: color, keep: false }, { t: gender, keep: false },
+    { t: size ? "Size " + size : "", keep: true }, { t: era && era !== "Modern" ? "Retro" : "", keep: false }
+  ].filter(p => p.t);
+  let title = parts.map(p => p.t).join(" ");
+  for (const drop of ["Retro", gender, color]) {
+    if (title.length <= 80) break;
+    const i = parts.findIndex(p => p.t === drop && !p.keep); if (i > -1) { parts.splice(i, 1); title = parts.map(p => p.t).join(" "); }
+  }
+  if (title.length > 80) title = title.slice(0, 80).replace(/\s+\S*$/, "");
+  $("ebayTitle").textContent = title || "Fill in the item details above.";
+  $("titleCount").textContent = `${title.length}/80`;
+  $("titleCount").className = "count" + (title.length > 80 ? " over" : "");
+
+  // Measurements
+  const isBottom = BOTTOMS.includes(v("type"));
+  const m = [];
+  if (!isBottom && v("p2p")) m.push(`Pit to pit: ${v("p2p")}"`);
+  if (!isBottom && v("len")) m.push(`Length: ${v("len")}"`);
+  if (v("waist")) m.push(`Waist: ${v("waist")}"`);
+  if (v("inseam")) m.push(`Inseam: ${v("inseam")}"`);
+  if (isBottom && v("len")) m.push(`Length: ${v("len")}"`);
+  const sizeLine = size ? `Tag size: ${size}${v("fits") ? ` (fits like ${v("fits")})` : ""}` : "";
+  const condLine = COND_TEXT[cond] + (flaws ? ` Flaws: ${flaws}.` : "");
+  const name = [eraWord, brand, type].filter(Boolean).join(" ") || "Item";
+
+  // eBay description
+  $("ebayDesc").textContent = [
+    name + (color ? ` in ${color}` : ""),
+    details ? `\nDetails: ${details}` : "",
+    v("material") ? `Material: ${v("material")}` : "",
+    "",
+    sizeLine,
+    m.length ? "Measurements (laid flat):\n" + m.map(x => "• " + x).join("\n") : "",
+    "",
+    `Condition: ${condLine}`,
+    "",
+    `${v("ship")}. Please check measurements and photos before buying. Message me with any questions!`,
+    "",
+    "Goomba Grails · Vintage & streetwear"
+  ].filter((l, i, a) => !(l === "" && a[i - 1] === "")).join("\n").trim();
+
+  // Depop description + hashtags (max 5)
+  const tagWords = [era === "Y2K" ? "y2k" : era && era !== "Modern" ? "vintage" : "", brand, era && era !== "Modern" && era !== "Y2K" ? era : "",
+    ...v("tags").split(",")].map(t => (t || "").toLowerCase().replace(/[^a-z0-9]/g, "")).filter(Boolean);
+  const hashtags = [...new Set(tagWords)].slice(0, 5).map(t => "#" + t).join(" ");
+  const depop = [
+    `${name}${color ? ` · ${color}` : ""} ✨`,
+    details ? details : "",
+    "",
+    sizeLine ? `📏 ${sizeLine}` : "",
+    m.length ? m.join(" · ") : "",
+    `🔎 ${condLine}`,
+    v("material") ? `🧵 ${v("material")}` : "",
+    `📦 ${v("ship")}`,
+    "",
+    hashtags
+  ].filter((l, i, a) => !(l === "" && a[i - 1] === "")).join("\n").trim();
+  $("depopDesc").textContent = depop;
+  $("depopCount").textContent = `${depop.length}/1000`;
+  $("depopCount").className = "count" + (depop.length > 1000 ? " over" : "");
+}
+
+$("f").addEventListener("input", build);
+$("f").addEventListener("reset", () => setTimeout(build, 0));
+$("example").addEventListener("click", () => {
+  const ex = { brand: "harley davidson", type: "T-Shirt", era: "90s", gender: "Mens", size: "xl", fits: "Boxy L", color: "faded black",
+    material: "100% Cotton", details: "Single stitch, eagle graphic, Made in USA", cond: "Great", flaws: "small pinhole near collar (pictured)",
+    p2p: 23, len: 28.5, waist: "", inseam: "", tags: "biker, streetwear", ship: "Ships next business day" };
+  Object.entries(ex).forEach(([k, val]) => $(k).value = val); build();
+});
+document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", async () => {
+  const text = $(b.dataset.copy).textContent;
+  try { await navigator.clipboard.writeText(text); } catch (e) {
+    const r = document.createRange(); r.selectNodeContents($(b.dataset.copy)); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand("copy");
+  }
+  const old = b.textContent; b.textContent = "Copied!"; setTimeout(() => b.textContent = old, 1200);
+}));
+build();
+</script>
+</body>
+</html>
